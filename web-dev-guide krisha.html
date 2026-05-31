@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Build Your First Website – Beginner's Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --card: #1a1a24; --border: #2a2a38;
+      --accent: #6cefb4; --accent2: #7b8cff; --accent3: #ff7b7b; --accent4: #ffd97b;
+      --accent5: #ff9f5e; --text: #e8e8f0; --muted: #7a7a90; --code-bg: #0d0d14;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      line-height: 1.7; min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:0;
+    }
+
+    /* PROGRESS */
+    .progress-bar { position:sticky; top:0; z-index:100; height:3px; background:var(--border); }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); width:0%; transition:width .1s linear; }
+
+    /* HERO */
+    .hero { position:relative; text-align:center; padding:80px 24px 52px; overflow:hidden; }
+    .hero-glow { position:absolute; width:700px; height:500px; border-radius:50%; top:-200px; left:50%; transform:translateX(-50%); background:radial-gradient(circle,rgba(108,239,180,.11) 0%,transparent 70%); pointer-events:none; }
+    .badge { display:inline-block; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); border:1px solid rgba(108,239,180,.3); padding:6px 16px; border-radius:100px; margin-bottom:28px; animation:fadeDown .6s ease both; }
+    .hero h1 { font-family:'Syne',sans-serif; font-size:clamp(2.2rem,6vw,4rem); font-weight:800; line-height:1.08; letter-spacing:-.03em; animation:fadeDown .7s .1s ease both; }
+    .hero h1 span { color:var(--accent); }
+    .hero p { margin:20px auto 0; max-width:540px; color:var(--muted); font-size:1.05rem; animation:fadeDown .7s .2s ease both; }
+
+    /* PHASE LABEL */
+    .phase-label {
+      font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px;
+      text-transform:uppercase; color:var(--muted); text-align:center;
+      padding:36px 0 14px; opacity:0; transform:translateY(10px);
+      transition:opacity .5s,transform .5s;
+    }
+    .phase-label.visible { opacity:1; transform:none; }
+    .phase-label span {
+      border:1px solid var(--border); padding:5px 18px; border-radius:100px;
+      background:var(--surface);
+    }
+
+    /* FLOW ARROW */
+    .flow-arrow {
+      text-align:center; font-size:1.4rem; padding:4px 0 8px;
+      color:var(--border); opacity:0; transition:opacity .4s .2s;
+    }
+    .flow-arrow.visible { opacity:1; }
+
+    /* CONTAINER */
+    .container { max-width:800px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+
+    /* STEP CARDS */
+    .step {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:20px; margin-bottom:16px; overflow:hidden;
+      opacity:0; transform:translateY(28px);
+      transition:opacity .5s ease, transform .5s ease, border-color .3s;
+    }
+    .step.visible { opacity:1; transform:none; }
+    .step:hover { border-color:rgba(108,239,180,.2); }
+
+    .step-header { display:flex; align-items:center; gap:18px; padding:26px 30px 0; }
+    .step-icon { font-size:1.5rem; flex-shrink:0; }
+    .step-meta { display:flex; flex-direction:column; gap:3px; }
+    .step-num {
+      font-family:'DM Mono',monospace; font-size:10px; font-weight:500;
+      letter-spacing:1.5px; text-transform:uppercase; color:var(--muted);
+    }
+    .step-title { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:700; line-height:1.2; }
+
+    .step-body { padding:14px 30px 26px; }
+    .step-body p { color:#b0b0c8; margin-bottom:13px; }
+    .step-body p:last-child { margin-bottom:0; }
+
+    /* COLOR VARIANTS */
+    .step[data-color="green"]  .step-num { color:var(--accent); }
+    .step[data-color="blue"]   .step-num { color:var(--accent2); }
+    .step[data-color="red"]    .step-num { color:var(--accent3); }
+    .step[data-color="yellow"] .step-num { color:var(--accent4); }
+    .step[data-color="orange"] .step-num { color:var(--accent5); }
+    .step[data-color="green"]  .step-title { color:var(--accent); }
+    .step[data-color="blue"]   .step-title { color:var(--accent2); }
+    .step[data-color="red"]    .step-title { color:var(--accent3); }
+    .step[data-color="yellow"] .step-title { color:var(--accent4); }
+    .step[data-color="orange"] .step-title { color:var(--accent5); }
+
+    /* IDEA CARD (special) */
+    .idea-card {
+      background:linear-gradient(135deg,rgba(108,239,180,.07),rgba(123,140,255,.07));
+      border:1px solid rgba(108,239,180,.25);
+    }
+
+    /* CODE BLOCKS */
+    .code-block { background:var(--code-bg); border:1px solid var(--border); border-radius:12px; margin:16px 0; overflow:hidden; }
+    .code-header { display:flex; align-items:center; justify-content:space-between; padding:10px 18px; background:rgba(255,255,255,.03); border-bottom:1px solid var(--border); }
+    .code-lang { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+    .copy-btn { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; background:none; border:1px solid var(--border); color:var(--muted); padding:4px 10px; border-radius:6px; cursor:pointer; transition:all .2s; }
+    .copy-btn:hover { color:var(--accent); border-color:rgba(108,239,180,.4); }
+    .copy-btn.copied { color:var(--accent); border-color:var(--accent); }
+    pre { padding:20px 22px; overflow-x:auto; font-family:'DM Mono',monospace; font-size:.82rem; line-height:1.9; color:#c8c8e0; }
+    .hl-tag{color:#7b8cff} .hl-attr{color:#6cefb4} .hl-str{color:#ffd97b}
+    .hl-com{color:#454560;font-style:italic} .hl-kw{color:#ff7b7b} .hl-fn{color:#c4a0ff}
+
+    /* PROMPT BOX */
+    .prompt-box {
+      background:#0d0d18; border:1px dashed rgba(108,239,180,.35);
+      border-radius:14px; padding:22px 24px; margin:16px 0; position:relative;
+    }
+    .prompt-box .prompt-label {
+      font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px;
+      color:var(--accent); text-transform:uppercase; margin-bottom:10px;
+    }
+    .prompt-box p { color:#a0d8c0; font-size:.9rem; line-height:1.75; margin:0; }
+    .prompt-box .copy-btn { position:absolute; top:14px; right:16px; }
+
+    /* CHECKLIST */
+    .checklist { list-style:none; margin:12px 0; }
+    .checklist li { display:flex; align-items:flex-start; gap:12px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.05); color:#b0b0c8; font-size:.93rem; }
+    .checklist li:last-child { border-bottom:none; }
+    .checklist li::before { content:'→'; color:var(--accent); font-family:'DM Mono',monospace; flex-shrink:0; margin-top:2px; }
+
+    /* NUMBER LIST */
+    .num-list { list-style:none; margin:12px 0; counter-reset:nl; }
+    .num-list li { counter-increment:nl; display:flex; align-items:flex-start; gap:14px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); color:#b0b0c8; font-size:.93rem; }
+    .num-list li:last-child { border-bottom:none; }
+    .num-list li::before { content:counter(nl); font-family:'DM Mono',monospace; font-size:.75rem; background:var(--surface); border:1px solid var(--border); color:var(--accent); width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+
+    /* TOOLS */
+    .tools { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .tool-chip { font-family:'DM Mono',monospace; font-size:11px; padding:6px 14px; border-radius:100px; border:1px solid var(--border); color:var(--muted); background:var(--surface); }
+    .tool-chip.green  { color:var(--accent);  border-color:rgba(108,239,180,.3); }
+    .tool-chip.blue   { color:var(--accent2); border-color:rgba(123,140,255,.3); }
+    .tool-chip.red    { color:var(--accent3); border-color:rgba(255,123,123,.3); }
+    .tool-chip.yellow { color:var(--accent4); border-color:rgba(255,217,123,.3); }
+    .tool-chip.orange { color:var(--accent5); border-color:rgba(255,159, 94,.3); }
+
+    /* TIP */
+    .tip { display:flex; gap:12px; background:rgba(108,239,180,.06); border:1px solid rgba(108,239,180,.2); border-radius:12px; padding:14px 18px; margin:14px 0; font-size:.9rem; color:#90d8b8; }
+    .tip::before { content:'💡'; flex-shrink:0; }
+    .warn { display:flex; gap:12px; background:rgba(255,123,123,.06); border:1px solid rgba(255,123,123,.2); border-radius:12px; padding:14px 18px; margin:14px 0; font-size:.9rem; color:#f0a0a0; }
+    .warn::before { content:'⚠️'; flex-shrink:0; }
+
+    /* AI BADGE */
+    .ai-badge { display:inline-flex; align-items:center; gap:6px; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; padding:4px 12px; border-radius:100px; background:rgba(123,140,255,.12); border:1px solid rgba(123,140,255,.3); color:var(--accent2); margin-bottom:12px; }
+
+    /* ERROR PANEL */
+    .error-panel { background:#140d0d; border:1px solid rgba(255,123,123,.3); border-radius:12px; margin:14px 0; overflow:hidden; }
+    .error-header { padding:10px 18px; background:rgba(255,123,123,.08); border-bottom:1px solid rgba(255,123,123,.2); font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1.5px; color:var(--accent3); text-transform:uppercase; }
+    .error-body { padding:16px 20px; }
+    .error-body p { color:#d09090; font-size:.88rem; margin-bottom:8px; }
+    .error-body p:last-child { margin-bottom:0; }
+    .error-body code { font-family:'DM Mono',monospace; font-size:.82rem; color:var(--accent3); background:rgba(255,123,123,.1); padding:2px 6px; border-radius:4px; }
+    .fix-arrow { text-align:center; font-size:.8rem; color:var(--muted); font-family:'DM Mono',monospace; padding:6px 0; }
+    .fix-panel { background:#0d140d; border:1px solid rgba(108,239,180,.25); border-radius:12px; padding:14px 20px; margin:0 0 14px; }
+    .fix-panel p { color:#90d8b8; font-size:.88rem; margin:0; }
+
+    /* NAMING CARD */
+    .name-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+    .name-item { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+    .name-item .label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+    .name-item .value { font-family:'DM Mono',monospace; font-size:.88rem; color:var(--accent); }
+    @media(max-width:480px){ .name-grid{grid-template-columns:1fr;} }
+
+    /* DOMAIN BANNER */
+    .domain-banner { background:linear-gradient(135deg,rgba(123,140,255,.1),rgba(108,239,180,.08)); border:1px solid rgba(123,140,255,.25); border-radius:14px; padding:20px 24px; margin:14px 0; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .domain-url { font-family:'DM Mono',monospace; font-size:1rem; color:var(--accent2); }
+    .domain-free { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; color:var(--accent); background:rgba(108,239,180,.1); border:1px solid rgba(108,239,180,.25); padding:4px 10px; border-radius:100px; }
+
+    /* DIVIDER */
+    .divider { text-align:center; padding:18px 0 32px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:3px; color:var(--border); }
+
+    /* FINAL BANNER */
+    .final-banner { background:linear-gradient(135deg,rgba(108,239,180,.1),rgba(123,140,255,.1)); border:1px solid rgba(108,239,180,.2); border-radius:20px; padding:48px 36px; text-align:center; margin:12px 0 64px; opacity:0; transform:translateY(28px); transition:opacity .6s,transform .6s; }
+    .final-banner.visible { opacity:1; transform:none; }
+    .final-banner h2 { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; margin-bottom:12px; }
+    .final-banner h2 span { color:var(--accent); }
+    .final-banner p { color:var(--muted); max-width:460px; margin:0 auto 28px; }
+    .btn-row { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+    .btn { display:inline-block; font-family:'Syne',sans-serif; font-weight:600; font-size:.9rem; padding:13px 30px; border-radius:100px; background:var(--accent); color:#0a0a0f; text-decoration:none; transition:opacity .2s,transform .2s; }
+    .btn:hover { opacity:.85; transform:translateY(-2px); }
+    .btn-outline { background:none; border:1px solid rgba(108,239,180,.35); color:var(--accent); }
+
+    /* ANIM */
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:none} }
+
+    /* TIMELINE CONNECTOR */
+    .timeline-dot { display:flex; align-items:center; justify-content:center; padding:6px 0 0; opacity:0; transition:opacity .4s .3s; }
+    .timeline-dot.visible { opacity:1; }
+    .timeline-dot::before, .timeline-dot::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--border)); }
+    .timeline-dot::after { background:linear-gradient(90deg,var(--border),transparent); }
+    .timeline-dot span { font-size:.65rem; color:var(--border); padding:0 12px; font-family:'DM Mono',monospace; }
+
+    @media(max-width:540px){ .step-header{padding:20px 18px 0} .step-body{padding:12px 18px 22px} pre{padding:14px;font-size:.75rem} }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="badge">Complete Beginner's Roadmap · 2025</div>
+  <h1>Idea → Code → Live<br/><span>Website</span></h1>
+  <p>The full journey: catch your idea, build with AI, upload to GitHub, and get a free domain on Vercel — zero experience needed.</p>
+</div>
+
+<div class="container">
+
+  <!-- ═══ PHASE 1 ═══ -->
+  <div class="phase-label"><span>⚡ Phase 1 — Think &amp; Plan</span></div>
+
+  <!-- STEP 1 — CATCH THE IDEA -->
+  <div class="step idea-card" data-color="green">
+    <div class="step-header">
+      <span class="step-icon">💡</span>
+      <div class="step-meta">
+        <span class="step-num">Step 01 · Ideation</span>
+        <h2 class="step-title">Catch Your Idea</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Every great website starts as a simple idea. Ask yourself these three questions before touching any code:</p>
+      <ol class="num-list">
+        <li><strong>What problem does my website solve?</strong> — e.g. "People struggle to find local plant shops"</li>
+        <li><strong>Who is it for?</strong> — e.g. "Plant lovers aged 18–35 in my city"</li>
+        <li><strong>What is the ONE thing a visitor should do?</strong> — e.g. "Browse plants and contact the shop"</li>
+      </ol>
+      <div class="tip">Write your idea in one sentence: <em>"A website that helps [who] to [do what] so they can [benefit]."</em> Keep this sentence visible while you build.</div>
+      <p style="margin-top:14px;color:#7a7a90;font-size:.88rem;">Example ideas for beginners:</p>
+      <div class="tools">
+        <span class="tool-chip green">Personal Portfolio</span>
+        <span class="tool-chip blue">Local Business Page</span>
+        <span class="tool-chip yellow">Recipe Blog</span>
+        <span class="tool-chip orange">Event Landing Page</span>
+        <span class="tool-chip red">Study Notes Site</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-dot"><span>▼</span></div>
+
+  <!-- STEP 2 — IMAGINE THE IMPACT -->
+  <div class="step" data-color="blue">
+    <div class="step-header">
+      <span class="step-icon">🌍</span>
+      <div class="step-meta">
+        <span class="step-num">Step 02 · Vision</span>
+        <h2 class="step-title">Imagine How It Helps Others</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Before writing a single line of code, visualize the finished site. This keeps you motivated and focused.</p>
+      <ul class="checklist">
+        <li>Sketch a rough layout on paper — boxes for header, sections, footer</li>
+        <li>List 3–5 pages or sections you need (Home, About, Contact…)</li>
+        <li>Decide on a vibe — bright &amp; fun? Clean &amp; professional? Bold &amp; creative?</li>
+        <li>Think about color — pick 2 main colors and 1 accent color</li>
+        <li>Ask: <em>"Would a stranger understand this site in 5 seconds?"</em></li>
+      </ul>
+      <div class="tip">You don't need design skills — just clarity. A clear plan saves hours of confused coding later.</div>
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 2 ═══ -->
+  <div class="phase-label"><span>🤖 Phase 2 — Build with AI</span></div>
+
+  <!-- STEP 3 — WRITE THE PROMPT -->
+  <div class="step" data-color="orange">
+    <div class="step-header">
+      <span class="step-icon">✍️</span>
+      <div class="step-meta">
+        <span class="step-num">Step 03 · Prompting</span>
+        <h2 class="step-title">Write a Proper Prompt for DeepSeek</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="ai-badge">🤖 AI Tool — DeepSeek</div>
+      <p>A good prompt gives the AI enough detail to produce working, usable code. A bad prompt gives vague, broken results. Use this formula:</p>
+      <ul class="checklist">
+        <li><strong>Tell it what to build</strong> — the type of website</li>
+        <li><strong>Describe the sections</strong> — header, hero, features, contact…</li>
+        <li><strong>Mention the style</strong> — colors, font style, mood</li>
+        <li><strong>Specify the tech</strong> — "using only HTML, CSS and JavaScript"</li>
+        <li><strong>Ask for one file or three files</strong> — specify clearly</li>
+      </ul>
+
+      <p style="margin-top:6px;">Here is a <strong>ready-to-use prompt template</strong> — copy it, fill in the blanks, paste into DeepSeek:</p>
+
+      <div class="prompt-box">
+        <div class="prompt-label">Prompt Template →  deepseek.com / chat</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+        <p>
+          Build me a complete website using only HTML, CSS, and JavaScript (3 separate files: index.html, style.css, script.js).<br/><br/>
+          Website purpose: [describe your idea in 1–2 sentences]<br/><br/>
+          Sections to include:<br/>
+          1. A navigation bar with my site name and links<br/>
+          2. A hero section with a big headline and a call-to-action button<br/>
+          3. [Add your own section — e.g. "an about section with 3 feature cards"]<br/>
+          4. A contact section with a simple form (name, email, message)<br/>
+          5. A footer with copyright text<br/><br/>
+          Style requirements:<br/>
+          - Color scheme: [e.g. dark navy background, white text, green accent]<br/>
+          - Font style: [e.g. modern and clean]<br/>
+          - Fully responsive (works on mobile and desktop)<br/>
+          - Smooth scroll behavior<br/><br/>
+          Please give me the complete code for all 3 files, clearly labeled.
+        </p>
+      </div>
+      <div class="tip">The more specific your prompt, the less fixing you'll need to do. Real example: instead of <em>"make a website"</em> write <em>"make a portfolio website for a graphic designer with a dark theme, project gallery grid, and a contact form."</em></div>
+    </div>
+  </div>
+
+  <div class="timeline-dot"><span>▼</span></div>
+
+  <!-- STEP 4 — PASTE INTO DEEPSEEK -->
+  <div class="step" data-color="blue">
+    <div class="step-header">
+      <span class="step-icon">🤖</span>
+      <div class="step-meta">
+        <span class="step-num">Step 04 · Generate</span>
+        <h2 class="step-title">Paste Into DeepSeek &amp; Get the Code</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <ol class="num-list">
+        <li>Open <strong>chat.deepseek.com</strong> in your browser (free, no sign-up needed)</li>
+        <li>Paste your filled-in prompt and press Enter</li>
+        <li>Wait — DeepSeek will generate all 3 files for you</li>
+        <li>Read through the response — look for 3 labeled code blocks</li>
+        <li>Copy each code block one by one into its matching file in VS Code</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">What to look for in DeepSeek's reply</span></div>
+        <pre><span class="hl-com">--- index.html ---</span>    <span class="hl-kw">← copy this into index.html</span>
+<span class="hl-com">--- style.css ---</span>     <span class="hl-kw">← copy this into style.css</span>
+<span class="hl-com">--- script.js ---</span>     <span class="hl-kw">← copy this into script.js</span></pre>
+      </div>
+      <div class="tip">Use VS Code's <strong>Live Server</strong> extension to preview instantly. Right-click <code style="font-family:'DM Mono',monospace;font-size:.82rem">index.html</code> → <strong>Open with Live Server</strong>.</div>
+    </div>
+  </div>
+
+  <div class="timeline-dot"><span>▼</span></div>
+
+  <!-- STEP 5 — FIX ERRORS -->
+  <div class="step" data-color="red">
+    <div class="step-header">
+      <span class="step-icon">🔧</span>
+      <div class="step-meta">
+        <span class="step-num">Step 05 · Debug</span>
+        <h2 class="step-title">Find &amp; Fix Errors</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>AI code sometimes has small mistakes. Don't panic — fixing errors is a normal part of coding. Here's how to deal with the most common ones:</p>
+
+      <!-- Error 1 -->
+      <div class="error-panel">
+        <div class="error-header">❌ Error Type 1 — Blank / broken page</div>
+        <div class="error-body">
+          <p><strong>Cause:</strong> Wrong file path — your HTML can't find <code>style.css</code> or <code>script.js</code></p>
+          <p><strong>Check:</strong> All 3 files must be in the <em>same folder</em>. The link tags must match exactly: <code>&lt;link href="style.css"&gt;</code> and <code>&lt;script src="script.js"&gt;</code></p>
+        </div>
+      </div>
+      <div class="fix-arrow">↓ Fix</div>
+      <div class="fix-panel"><p>Make sure all 3 files are inside <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">my-website/</code> and the names match exactly (case-sensitive on some systems).</p></div>
+
+      <!-- Error 2 -->
+      <div class="error-panel">
+        <div class="error-header">❌ Error Type 2 — CSS not applying</div>
+        <div class="error-body">
+          <p><strong>Cause:</strong> Old browser cache, or the <code>&lt;link&gt;</code> tag is inside <code>&lt;body&gt;</code> instead of <code>&lt;head&gt;</code></p>
+        </div>
+      </div>
+      <div class="fix-arrow">↓ Fix</div>
+      <div class="fix-panel"><p>Move the <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">&lt;link rel="stylesheet" href="style.css"/&gt;</code> tag inside the <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">&lt;head&gt;</code> section. Then hard-refresh: <strong>Ctrl + Shift + R</strong>.</p></div>
+
+      <!-- Error 3 -->
+      <div class="error-panel">
+        <div class="error-header">❌ Error Type 3 — JavaScript not working</div>
+        <div class="error-body">
+          <p><strong>Cause:</strong> JS error in console, or <code>&lt;script&gt;</code> tag placed in <code>&lt;head&gt;</code> before the HTML elements load</p>
+        </div>
+      </div>
+      <div class="fix-arrow">↓ Fix</div>
+      <div class="fix-panel"><p>Move <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">&lt;script src="script.js"&gt;&lt;/script&gt;</code> to the very end of <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">&lt;body&gt;</code>, just before <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">&lt;/body&gt;</code>.</p></div>
+
+      <div class="warn">If the AI code still has errors — go back to DeepSeek and paste: <em>"This code has a bug: [describe what's wrong]. Please fix it and show me the corrected file."</em> AI is your free debugger too!</div>
+
+      <p style="margin-top:6px;">How to open the browser console to see error messages:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">Open Browser DevTools</span></div>
+        <pre>Windows / Linux : <span class="hl-str">F12</span>  or  <span class="hl-str">Ctrl + Shift + I</span>
+Mac             : <span class="hl-str">Cmd  + Option + I</span>
+
+<span class="hl-com">→ Click the "Console" tab — red text = errors, yellow = warnings</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 3 ═══ -->
+  <div class="phase-label"><span>📁 Phase 3 — Name &amp; Organize</span></div>
+
+  <!-- STEP 6 — NAME YOUR PROJECT -->
+  <div class="step" data-color="yellow">
+    <div class="step-header">
+      <span class="step-icon">🏷️</span>
+      <div class="step-meta">
+        <span class="step-num">Step 06 · Naming</span>
+        <h2 class="step-title">Copy the Code &amp; Name Your Project</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Before uploading, give your project a clean, professional name. This name becomes your GitHub repo name AND part of your Vercel domain URL.</p>
+      <ul class="checklist">
+        <li>Use <strong>lowercase only</strong> — no capital letters</li>
+        <li>Use <strong>hyphens</strong> instead of spaces — e.g. <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent4)">plant-shop</code> not <code style="font-family:'DM Mono',monospace;font-size:.82rem">plant shop</code></li>
+        <li>Keep it <strong>short and descriptive</strong> — 2 to 4 words max</li>
+        <li>Avoid special characters: no <code style="font-family:'DM Mono',monospace;font-size:.82rem">@</code> <code style="font-family:'DM Mono',monospace;font-size:.82rem">#</code> <code style="font-family:'DM Mono',monospace;font-size:.82rem">!</code> <code style="font-family:'DM Mono',monospace;font-size:.82rem">_</code></li>
+      </ul>
+      <p>Good name examples:</p>
+      <div class="name-grid">
+        <div class="name-item"><div class="label">Portfolio</div><div class="value">sara-portfolio</div></div>
+        <div class="name-item"><div class="label">Business</div><div class="value">green-leaf-cafe</div></div>
+        <div class="name-item"><div class="label">Blog</div><div class="value">my-recipe-blog</div></div>
+        <div class="name-item"><div class="label">Event</div><div class="value">tech-meetup-2025</div></div>
+      </div>
+      <div class="tip">Your free Vercel URL will look like: <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">your-project-name.vercel.app</code> — so pick something you're proud to share!</div>
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 4 ═══ -->
+  <div class="phase-label"><span>🚀 Phase 4 — Deploy &amp; Go Live</span></div>
+
+  <!-- STEP 7 — GITHUB -->
+  <div class="step" data-color="red">
+    <div class="step-header">
+      <span class="step-icon">🐙</span>
+      <div class="step-meta">
+        <span class="step-num">Step 07 · GitHub</span>
+        <h2 class="step-title">Upload to GitHub</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>GitHub stores your code safely online. This is also how Vercel will access your files to deploy them.</p>
+      <ol class="num-list">
+        <li>Go to <strong>github.com</strong> → click <strong>+</strong> → <strong>New repository</strong></li>
+        <li>Enter your project name (e.g. <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent)">plant-shop</code>), set to <strong>Public</strong></li>
+        <li>Click <strong>Create repository</strong></li>
+        <li>Open the terminal in VS Code (View → Terminal) and run:</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Terminal · Git Commands</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="hl-com"># Go into your project folder</span>
+cd plant-shop
+
+<span class="hl-com"># Set up Git (first time only)</span>
+git init
+git config --global user.email <span class="hl-str">"you@email.com"</span>
+git config --global user.name  <span class="hl-str">"Your Name"</span>
+
+<span class="hl-com"># Stage and save your files</span>
+git add .
+git commit -m <span class="hl-str">"first version of my website 🚀"</span>
+
+<span class="hl-com"># Connect to GitHub and push</span>
+git remote add origin https://github.com/<span class="hl-str">YOUR-USERNAME</span>/plant-shop.git
+git branch -M main
+git push -u origin main</pre>
+      </div>
+      <div class="tip">Replace <strong>YOUR-USERNAME</strong> with your GitHub username and <strong>plant-shop</strong> with your repo name. The exact URL is shown on your new repo page on GitHub.</div>
+    </div>
+  </div>
+
+  <div class="timeline-dot"><span>▼</span></div>
+
+  <!-- STEP 8 — VERCEL + DOMAIN -->
+  <div class="step" data-color="blue">
+    <div class="step-header">
+      <span class="step-icon">🌐</span>
+      <div class="step-meta">
+        <span class="step-num">Step 08 · Vercel</span>
+        <h2 class="step-title">Deploy on Vercel &amp; Get Your Free Domain</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Vercel takes your GitHub repo and makes it a real website with a live URL — completely free, in under 60 seconds.</p>
+      <ol class="num-list">
+        <li>Go to <strong>vercel.com</strong> → click <strong>Sign Up</strong> → choose <strong>Continue with GitHub</strong></li>
+        <li>Click <strong>Add New… → Project</strong></li>
+        <li>Find your repository (e.g. <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent2)">plant-shop</code>) and click <strong>Import</strong></li>
+        <li>Leave ALL settings as default — don't change anything</li>
+        <li>Click the big <strong>Deploy</strong> button</li>
+        <li>Wait ~30 seconds… your site is LIVE! 🎉</li>
+      </ol>
+
+      <p style="margin-top:6px;">Vercel gives you a free domain instantly:</p>
+      <div class="domain-banner">
+        <span style="font-size:1.4rem">🔗</span>
+        <span class="domain-url">plant-shop.vercel.app</span>
+        <span class="domain-free">FREE · HTTPS · AUTO-RENEWS</span>
+      </div>
+
+      <p>Want a custom domain like <code style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent2)">plantshop.com</code>? You can add it in Vercel's dashboard under <strong>Settings → Domains</strong> (you'd need to buy the domain from Namecheap or Google Domains first — usually $10–$15/year).</p>
+      <div class="tip">Every time you <code style="font-family:'DM Mono',monospace;font-size:.82rem">git push</code> to GitHub, Vercel <strong>automatically redeploys</strong> your latest code. Edit → push → live in 30 seconds. No extra steps ever.</div>
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 5 ═══ -->
+  <div class="phase-label"><span>🔁 Phase 5 — Keep Growing</span></div>
+
+  <!-- STEP 9 — UPDATE WORKFLOW -->
+  <div class="step" data-color="green">
+    <div class="step-header">
+      <span class="step-icon">♻️</span>
+      <div class="step-meta">
+        <span class="step-num">Step 09 · Workflow</span>
+        <h2 class="step-title">Your Update Workflow (Forever)</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Every change you make follows this same 4-step loop. Memorize it — it's your whole workflow as a developer:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">The Loop · Edit → Save → Push → Live</span></div>
+        <pre><span class="hl-com"># 1. Edit your files in VS Code and save (Ctrl+S)</span>
+
+<span class="hl-com"># 2. Stage your changes</span>
+git add .
+
+<span class="hl-com"># 3. Write what you changed</span>
+git commit -m <span class="hl-str">"updated hero section colors"</span>
+
+<span class="hl-com"># 4. Push to GitHub → Vercel auto-deploys ✅</span>
+git push</pre>
+      </div>
+      <p>Ideas to add to your site next:</p>
+      <ul class="checklist">
+        <li>Add a photo gallery using CSS Grid</li>
+        <li>Embed a Google Map in your contact section</li>
+        <li>Add a dark/light mode toggle with JavaScript</li>
+        <li>Use Google Fonts to upgrade your typography</li>
+        <li>Learn <strong>Tailwind CSS</strong> to style faster</li>
+        <li>Try <strong>React</strong> when you're comfortable with the basics</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider">· · · · · · · · · ·</div>
+
+  <!-- FINAL BANNER -->
+  <div class="final-banner">
+    <h2>Your Website Is <span>Live! 🚀</span></h2>
+    <p>From idea → AI-generated code → debugged → named → GitHub → free Vercel domain. You did the whole thing.</p>
+    <div class="btn-row">
+      <a href="https://chat.deepseek.com" target="_blank" class="btn">Open DeepSeek →</a>
+      <a href="https://vercel.com" target="_blank" class="btn btn-outline">Open Vercel →</a>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const max = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('prog').style.width = (window.scrollY / max * 100) + '%';
+  });
+
+  // Intersection observer
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.step, .final-banner, .phase-label, .timeline-dot, .flow-arrow').forEach(el => observer.observe(el));
+
+  // Copy code blocks
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'COPIED ✓'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // Copy prompt box
+  function copyPrompt(btn) {
+    const box = btn.closest('.prompt-box').querySelector('p');
+    navigator.clipboard.writeText(box.innerText).then(() => {
+      btn.textContent = 'COPIED ✓'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
